@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.geometry.Insets?>
+<?import java.net.URL?>
+
+<VBox xmlns="http://javafx.com/javafx"
+      xmlns:fx="http://javafx.com/fxml"
+      fx:controller="graphics.ant.controllers.MainView"
+      prefHeight="300" spacing="15">
+    <stylesheets>
+        <URL value="@style.css" />
+    </stylesheets>
+    <padding>
+        <Insets top="10" right="15" bottom="10" left="15"/>
+    </padding>
+
+    <HBox spacing="10">
+        <Label id="textLabel" text="Filas: "/>
+        <TextField id="textField" fx:id="fieldsInput" prefWidth="30"/>
+        <Label id="textLabel" text="Columnas"/>
+        <TextField id="textField" fx:id="columnsInput" prefWidth="30"/>
+        <Button id="actionButton" text="Generar" fx:id="actionButton" onAction="#GenerateMatrix"/>
+    </HBox>
+    <ScrollPane fitToWidth="true" fitToHeight="true">
+        <GridPane fx:id="matrixGrid" id="matrix" onKeyPressed="#KeyPressed"/>
+    </ScrollPane>
+    <HBox alignment="CENTER">
+        <Button fx:id="startButton" styleClass="start-button" text="Start" onAction="#gameStart"/>
+    </HBox>
+</VBox>
