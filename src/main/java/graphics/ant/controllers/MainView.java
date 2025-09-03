@@ -17,6 +17,10 @@ import java.util.Map;
 import java.util.Random;
 import java.util.function.UnaryOperator;
 
+/**
+ * Controlador principal para la vista de la matriz y el juego.
+ * Gestiona la generación de la matriz, el movimiento del jugador y la lógica de vecinos.
+ */
 public class MainView {
 
     private boolean isGameStart = false;
@@ -30,6 +34,9 @@ public class MainView {
     public Button actionButton;
     public Button startButton;
 
+    /**
+     * Inicializa los campos de entrada para aceptar solo números.
+     */
     @FXML
     public void initialize() {
         setNumericInput(fieldsInput);
@@ -43,6 +50,10 @@ public class MainView {
     @FXML
     public GridPane matrixGrid;
 
+    /**
+     * Genera la matriz de juego según las filas y columnas ingresadas.
+     * @param actionEvent Evento de acción del botón.
+     */
     @FXML
     public void GenerateMatrix(ActionEvent actionEvent) {
         if (!fieldsInput.getText().isEmpty() && !columnsInput.getText().isEmpty()) {
@@ -73,6 +84,10 @@ public class MainView {
         }
     }
 
+    /**
+     * Maneja el evento de teclado para mover al jugador si el juego está iniciado.
+     * @param keyEvent Evento de teclado.
+     */
     @FXML
     public void KeyPressed(KeyEvent keyEvent) {
         if (isGameStart) {
@@ -83,6 +98,10 @@ public class MainView {
         }
     }
 
+    /**
+     * Configura el campo de texto para aceptar solo valores numéricos.
+     * @param textField Campo de texto a configurar.
+     */
     @FXML
     private void setNumericInput(TextField textField) {
         UnaryOperator<TextFormatter.Change> filter = change -> {
@@ -92,6 +111,10 @@ public class MainView {
         textField.setTextFormatter(new TextFormatter<>(filter));
     }
 
+    /**
+     * Inicia el juego y coloca al jugador en una posición aleatoria.
+     * @param actionEvent Evento de acción del botón.
+     */
     @FXML
     public void gameStart(ActionEvent actionEvent) {
         if (isMatrixMaked) {
@@ -110,6 +133,9 @@ public class MainView {
         }
     }
 
+    /**
+     * Actualiza la matriz y los valores de los vecinos después de mover al jugador.
+     */
     private void RefreshMatrix() {
         Label player = (Label) matrixGrid.lookup("#pos-" + playerPosition.getRow() + "-" + playerPosition.getCol());
         int playerScore = Integer.parseInt(player.getText());
@@ -140,6 +166,10 @@ public class MainView {
         }
     }
 
+    /**
+     * Mueve al jugador según la tecla presionada y actualiza los vecinos.
+     * @param key Código de la tecla presionada.
+     */
     private void MovePlayer(KeyCode key) {
         switch (key) {
             case UP -> {
@@ -169,6 +199,9 @@ public class MainView {
         }
     }
 
+    /**
+     * Actualiza las posiciones de los vecinos según la posición actual del jugador.
+     */
     private void RefreshNeighbors() {
 
         if (playerPosition.getRow() == 0 && playerPosition.getCol() == 0) {
