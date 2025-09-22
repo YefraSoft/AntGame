@@ -19,13 +19,15 @@ import java.util.function.UnaryOperator;
 
 /**
  * Controlador principal para la vista de la matriz y el juego.
- * Gestiona la generación de la matriz, el movimiento del jugador y la lógica de vecinos.
+ * Gestiona la generación de la matriz, el movimiento del jugador y la lógica de
+ * vecinos.
  */
 public class MainView {
 
     private boolean isGameStart = false;
     private boolean isMatrixMaked = false;
     private final Position playerPosition = new Position(0, 0);
+    private final Position previousPlayerPosition = new Position(0, 0);
     private EnumMap<Neighbor, Position> neighbords = new EnumMap<>(Neighbor.class);
     private int rowsBound = 0;
     private int colsBound = 0;
@@ -52,6 +54,7 @@ public class MainView {
 
     /**
      * Genera la matriz de juego según las filas y columnas ingresadas.
+     * 
      * @param actionEvent Evento de acción del botón.
      */
     @FXML
@@ -86,6 +89,7 @@ public class MainView {
 
     /**
      * Maneja el evento de teclado para mover al jugador si el juego está iniciado.
+     * 
      * @param keyEvent Evento de teclado.
      */
     @FXML
@@ -100,6 +104,7 @@ public class MainView {
 
     /**
      * Configura el campo de texto para aceptar solo valores numéricos.
+     * 
      * @param textField Campo de texto a configurar.
      */
     @FXML
@@ -113,6 +118,7 @@ public class MainView {
 
     /**
      * Inicia el juego y coloca al jugador en una posición aleatoria.
+     * 
      * @param actionEvent Evento de acción del botón.
      */
     @FXML
@@ -124,9 +130,13 @@ public class MainView {
             playerPosition.setRow(rd.nextInt(0, rowsBound));
             playerPosition.setCol(rd.nextInt(0, colsBound));
 
+            // Actualizar la posición anterior
+            previousPlayerPosition.setRow(playerPosition.getRow());
+            previousPlayerPosition.setCol(playerPosition.getCol());
+
             Label target = (Label) matrixGrid.lookup("#pos-" + playerPosition.getRow() + "-" + playerPosition.getCol());
             if (target != null) {
-                target.setText("1");
+                clearAllStyleClasses(target);
                 target.getStyleClass().add("player");
             }
             matrixGrid.requestFocus();
@@ -137,37 +147,83 @@ public class MainView {
      * Actualiza la matriz y los valores de los vecinos después de mover al jugador.
      */
     private void RefreshMatrix() {
+        // Limpiar la posición anterior del jugador
+        clearPreviousPlayerPosition();
+
+        // Actualizar la nueva posición del jugador
         Label player = (Label) matrixGrid.lookup("#pos-" + playerPosition.getRow() + "-" + playerPosition.getCol());
-        int playerScore = Integer.parseInt(player.getText());
-        if (playerScore <= 9) {
-            player.getStyleClass().remove("num-" + playerScore);
-            player.setText("" + (playerScore + 1));
-            player.getStyleClass().add("player");
-        } else {
-            player.getStyleClass().remove(("num-" + playerScore));
-            player.setText("0");
+        if (player != null) {
+            int playerScore = Integer.parseInt(player.getText());
+
+            // Remover todas las clases de estilo previas
+            clearAllStyleClasses(player);
+
+            if (playerScore < 9) {
+                player.setText(String.valueOf(playerScore + 1));
+            } else {
+                player.setText("0");
+            }
             player.getStyleClass().add("player");
         }
+
+        // Actualizar los vecinos
         for (Map.Entry<Neighbor, Position> value : neighbords.entrySet()) {
             Position neighborPosition = value.getValue();
-            Label neighbor = (Label) matrixGrid.lookup("#pos-" + neighborPosition.getRow() + "-" + neighborPosition.getCol());
-            int neighborScore = Integer.parseInt(neighbor.getText());
-            if (neighborScore <= 9) {
-                neighbor.getStyleClass().remove("num-" + neighborScore);
-                neighbor.getStyleClass().remove("player");
-                neighbor.setText("" + (neighborScore + 1));
-                neighbor.getStyleClass().add("num-" + neighborScore);
-            } else {
-                neighbor.getStyleClass().remove("num-" + neighborScore);
-                neighbor.getStyleClass().remove("player");
-                neighbor.setText("0");
-                neighbor.getStyleClass().add("num-0");
+            Label neighbor = (Label) matrixGrid
+                    .lookup("#pos-" + neighborPosition.getRow() + "-" + neighborPosition.getCol());
+
+            if (neighbor != null) {
+                int neighborScore = Integer.parseInt(neighbor.getText());
+
+                // Remover todas las clases de estilo previas
+                clearAllStyleClasses(neighbor);
+
+                if (neighborScore < 9) {
+                    int newScore = neighborScore + 1;
+                    neighbor.setText(String.valueOf(newScore));
+                    neighbor.getStyleClass().add("num-" + newScore);
+                } else {
+                    neighbor.setText("0");
+                    neighbor.getStyleClass().add("num-0");
+                }
+            }
+        }
+
+        // Actualizar la posición anterior para la próxima vez
+        previousPlayerPosition.setRow(playerPosition.getRow());
+        previousPlayerPosition.setCol(playerPosition.getCol());
+    }
+
+    /**
+     * Limpia todas las clases de estilo de un Label.
+     * 
+     * @param label El Label del cual limpiar los estilos.
+     */
+    private void clearAllStyleClasses(Label label) {
+        label.getStyleClass().removeIf(styleClass -> styleClass.startsWith("num-") || styleClass.equals("player"));
+    }
+
+    /**
+     * Limpia los estilos de la posición anterior del jugador.
+     */
+    private void clearPreviousPlayerPosition() {
+        if (previousPlayerPosition.getRow() != playerPosition.getRow() ||
+                previousPlayerPosition.getCol() != playerPosition.getCol()) {
+
+            Label previousPlayer = (Label) matrixGrid.lookup(
+                    "#pos-" + previousPlayerPosition.getRow() + "-" + previousPlayerPosition.getCol());
+
+            if (previousPlayer != null) {
+                int score = Integer.parseInt(previousPlayer.getText());
+                clearAllStyleClasses(previousPlayer);
+                previousPlayer.getStyleClass().add("num-" + score);
             }
         }
     }
 
     /**
      * Mueve al jugador según la tecla presionada y actualiza los vecinos.
+     * 
      * @param key Código de la tecla presionada.
      */
     private void MovePlayer(KeyCode key) {
@@ -176,11 +232,17 @@ public class MainView {
                 if (playerPosition.getRow() > 0) {
                     playerPosition.setRow(playerPosition.getRow() - 1);
                     RefreshNeighbors();
+                } else {
+                    playerPosition.setRow(rowsBound);
+                    RefreshNeighbors();
                 }
             }
             case DOWN -> {
                 if (playerPosition.getRow() < rowsBound) {
                     playerPosition.setRow(playerPosition.getRow() + 1);
+                    RefreshNeighbors();
+                } else {
+                    playerPosition.setRow(0);
                     RefreshNeighbors();
                 }
             }
@@ -188,13 +250,22 @@ public class MainView {
                 if (playerPosition.getCol() > 0) {
                     playerPosition.setCol(playerPosition.getCol() - 1);
                     RefreshNeighbors();
+                } else {
+                    playerPosition.setCol(colsBound);
+                    RefreshNeighbors();
                 }
             }
             case RIGHT -> {
                 if (playerPosition.getCol() < colsBound) {
                     playerPosition.setCol(playerPosition.getCol() + 1);
                     RefreshNeighbors();
+                } else {
+                    playerPosition.setCol(0);
+                    RefreshNeighbors();
                 }
+            }
+            default -> {
+                // Ignorar otras teclas
             }
         }
     }
